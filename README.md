@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
@@ -73,3 +74,7 @@ export default defineConfig([
   },
 ])
 ```
+=======
+# Gallery-app
+Gallery app that shows photos that is uploaded by sign-in users and the users can interact with them using comments and emojis
+>>>>>>> aabb694f9e0ce2ed1a12f037941661ede6bf9044
