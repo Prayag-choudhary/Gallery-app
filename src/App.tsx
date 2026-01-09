@@ -4,13 +4,13 @@ import PhotoGrid from './components/PhotoGrid'
 import './App.css'
 
 function App() {
-  // const [count, setCount] = useState(0)
+  // const [loading, setLoading] = useState<boolean>(true);// const [count, setCount] = useState(0)
 
   return (
     <>
       <Navbar/>
-      <PhotoGrid/>
-      
+      <PhotoGrid />
+
     </>
   )
 }

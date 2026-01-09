@@ -1,6 +1,6 @@
 
 
-export default function emojis() {
+export default function Emojis() {
   return (
     <>
         <div></div>

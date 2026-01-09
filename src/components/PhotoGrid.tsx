@@ -1,52 +1,65 @@
-import { useState, useEffect } from 'react'
-import Photo from './Photo'
-// const url=`https://api.unsplash.com/photos/?client_id=xE_YgzWz2xuvZOOkc_HXh_0fXN0DP1_yjH56eTl0w5E;page=${page}`;
+import { useEffect, useReducer } from "react";
+import Photo from "./Photo";
 import type { PhotoType } from "../types";
+import Loader from "./Loader";
+import { photoReducer, initialState } from "./reducers/PhotoReducer";
 
-export default function photoGrid() {
-    const [photos, setPhotos] = useState<PhotoType[]>([]);
-    // const [activeSpan,setActiveSpan] = useState<boolean>(false);
-    const [page,setPage]=useState<number>(1);
-    const [loading, setLoading] = useState<boolean>(false);
+export default function PhotoGrid() {
+  const [state, dispatch] = useReducer(photoReducer, initialState);
 
-    const getPhotos= async() =>{
-        setLoading(true);
-        const response = await fetch(`https://api.unsplash.com/photos/?client_id=xE_YgzWz2xuvZOOkc_HXh_0fXN0DP1_yjH56eTl0w5E;page=${page}`);
+  useEffect(() => {
+    const getPhotos = async () => {
+      dispatch({ type: "LOAD_START" });
+
+      try {
+        const response = await fetch(
+          `https://api.unsplash.com/photos/?client_id=xE_YgzWz2xuvZOOkc_HXh_0fXN0DP1_yjH56eTl0w5E&page=${state.page}&per_page=20`
+        );
         const photos = await response.json();
-        
-        setPhotos(prev=>[...prev,...photos]);
-        setLoading(false);
-    }
 
-    useEffect(()=>{
-        getPhotos();
-        const handleScroll = () =>{
-            if(!loading){
-                setPage(prev=>prev+1);
-            }
+        dispatch({ type: "LOAD_SUCCESS", payload: photos });
+      } catch (err) {
+        if(err instanceof Error){
+          dispatch({ type: "LOAD_ERROR", payload: err.message });
+        } else {
+          dispatch({ type: "LOAD_ERROR", payload: String(err) });
         }
-        
-        window.addEventListener('scroll', handleScroll);
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, [page,loading]);
-
+      }
+    };
     
+    
+
+    getPhotos();
+    
+  }, [state.page]);
+
+  
+  useEffect(() => {
+    const checkBottom = () => {
+      if (
+        window.innerHeight + window.scrollY >=
+          document.body.scrollHeight - 10 &&
+        !state.loading
+      ) {
+        dispatch({ type: "NEXT_PAGE" });
+      }
+    };
+
+    window.addEventListener("scroll", checkBottom);
+    return () => window.removeEventListener("scroll", checkBottom);
+  }, [state.loading]);
 
   return (
     <>
-        <div className={`grid  grid-cols-5 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4`}>
-                {photos.map((photo,index) => (
-                    <div
-                        key={photo.id}
-                        className={index % 7 === 0 ? "col-span-2 row-span-2" : ""}
-                        >
-                        <Photo key={photo.id}  photo={photo} />
-                        
-                    </div>
-                ))}
-        </div>
-        {loading && <p>Loading...</p>}
+      {state.loading && <Loader />}
 
+      <div className="grid pt-1 gap-2 bg-[#CBF3BB] grid-cols-6">
+        {state.photos.map((photo: PhotoType) => (
+          <Photo key={photo.id} photo={photo} />
+        ))}
+      </div>
+
+      {state.error && <p>Error: {state.error}</p>}
     </>
-  )
+  );
 }
