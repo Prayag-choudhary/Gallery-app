@@ -50,7 +50,7 @@ export default function PhotoView({ photo, onClose }: PhotoViewProps) {
               </button>
               <button className="flex pl-px" onClick={handleEmoji}>
                 <i className="fi fi-rr-grin-stars"></i>
-                {emoji && <emojis onClose={() => setEmoji(false)} />}
+                {emoji && <Emojis onClose={() => setEmoji(false)} />}
               </button>
               <button className="flex pl-px">
                 <i className="fi fi-rs-comment"></i>
